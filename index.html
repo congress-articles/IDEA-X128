@@ -1,25 +1,374 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IDEA-X128</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDEA-X128 Documentation</title>
+<style>
+:root {
+    color-scheme: light;
+    --bg: #f5f7f2;
+    --surface: #fffefd;
+    --surface-soft: #eef3ed;
+    --ink: #17211f;
+    --muted: #5f6b67;
+    --line: #d5ded5;
+    --line-strong: #aebfb1;
+    --teal: #08756f;
+    --teal-soft: #cbe8e3;
+    --blue: #315ba8;
+    --blue-soft: #dfe8fb;
+    --amber: #b66a04;
+    --amber-soft: #ffe3ac;
+    --shadow: 0 18px 54px rgba(22, 36, 32, 0.13);
+    --radius: 8px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background:
+        linear-gradient(90deg, rgba(8, 117, 111, 0.055) 1px, transparent 1px) 0 0 / 42px 42px,
+        linear-gradient(180deg, rgba(49, 91, 168, 0.05) 1px, transparent 1px) 0 0 / 42px 42px,
+        var(--bg);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+}
+
+.page {
+    width: min(1180px, calc(100vw - 32px));
+    margin: 0 auto;
+    padding: 40px 0 52px;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.82fr);
+    gap: 24px;
+    align-items: stretch;
+}
+
+.intro,
+.visual,
+.card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 254, 253, 0.95);
+    box-shadow: var(--shadow);
+}
+
+.intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 460px;
+    padding: 30px;
+}
+
+.eyebrow {
+    margin: 0 0 10px;
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1 {
+    max-width: 760px;
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 5.9rem);
+    line-height: 0.94;
+    letter-spacing: 0;
+}
+
+.summary {
+    max-width: 720px;
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 32px;
+}
+
+.stat {
+    min-height: 92px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-soft);
+    padding: 14px;
+}
+
+.stat strong,
+.stat span {
+    display: block;
+}
+
+.stat strong {
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.stat span {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.visual {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 460px;
+    padding: 22px;
+}
+
+.visual-title {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.visual-title strong {
+    font-size: 1rem;
+}
+
+.visual-title span {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.block-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 7px;
+    min-height: 250px;
+}
+
+.cell {
+    min-width: 0;
+    border: 1px solid #c3d1c7;
+    border-radius: 5px;
+    background: #dbe8df;
+}
+
+.cell:nth-child(4n) {
+    background: var(--teal-soft);
+    border-color: #8bbab2;
+}
+
+.cell:nth-child(7n) {
+    background: var(--blue-soft);
+    border-color: #90a7d8;
+}
+
+.cell:nth-child(11n) {
+    background: var(--amber-soft);
+    border-color: #dda950;
+}
+
+.pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.stage {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fbfcfb;
+    padding: 10px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+.links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
+    min-height: 168px;
+    padding: 22px;
+    text-decoration: none;
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.card:hover,
+.card:focus-visible {
+    border-color: var(--teal);
+    box-shadow: 0 22px 60px rgba(8, 117, 111, 0.18);
+    transform: translateY(-2px);
+    outline: none;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.15;
+}
+
+.card p {
+    margin: 10px 0 0;
+    color: var(--muted);
+}
+
+.arrow {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.footer {
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 920px) {
+    .hero,
+    .links {
+        grid-template-columns: 1fr;
+    }
+
+    .intro,
+    .visual {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .page {
+        width: min(100% - 22px, 1180px);
+        padding: 24px 0 38px;
+    }
+
+    .intro,
+    .visual,
+    .card {
+        padding: 18px;
+    }
+
+    .stats,
+    .pipeline {
+        grid-template-columns: 1fr;
+    }
+
+    .block-grid {
+        min-height: 180px;
+    }
+}
+</style>
 </head>
 <body>
-    <h1>IDEA-X128</h1>
+<main class="page">
+    <section class="hero" aria-label="IDEA-X128 documentation home">
+        <div class="intro">
+            <div>
+                <p class="eyebrow">Documentation hub</p>
+                <h1>IDEA-X128</h1>
+                <p class="summary">
+                    Experimental Rust cryptography project with a 128-bit block construction,
+                    a custom HKDF-SHA-512 and SHAKE256 key schedule, CTR mode, and cryptanalysis reports.
+                </p>
+            </div>
 
-    <ul>
-        <li>
-            <a href="./algoritmo-idea-x128/">
-                Documentação do algoritmo IDEA-X128
-            </a>
-        </li>
+            <div class="stats" aria-label="Project summary">
+                <div class="stat">
+                    <strong>128</strong>
+                    <span>bit block size</span>
+                </div>
+                <div class="stat">
+                    <strong>12</strong>
+                    <span>IDEA executions</span>
+                </div>
+                <div class="stat">
+                    <strong>33</strong>
+                    <span>cataloged tests</span>
+                </div>
+            </div>
+        </div>
 
-        <li>
-            <a href="./teste-manual/">
-                Manual de testes do IDEA-X128
-            </a>
-        </li>
-    </ul>
+        <aside class="visual" aria-label="IDEA-X128 block diagram">
+            <div class="visual-title">
+                <strong>Block core</strong>
+                <span>128-bit state</span>
+            </div>
+
+            <div class="block-grid" aria-hidden="true">
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+                <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+            </div>
+
+            <div class="pipeline" aria-label="Encryption stages">
+                <div class="stage">XOR</div>
+                <div class="stage">Phase 1</div>
+                <div class="stage">Phase 2</div>
+                <div class="stage">SUM</div>
+            </div>
+        </aside>
+    </section>
+
+    <section class="links" aria-label="Documentation links">
+        <a class="card" href="./algoritmo-idea-x128/">
+            <div>
+                <p class="eyebrow">Algorithm</p>
+                <h2>Open the Algorithm Reference</h2>
+                <p>Read the IDEA-X128 design, block flow, key schedule, operation modes, and CTR details.</p>
+            </div>
+            <span class="arrow" aria-hidden="true">›</span>
+        </a>
+
+        <a class="card" href="./teste-manual/">
+            <div>
+                <p class="eyebrow">Validation</p>
+                <h2>Open the Test Manual</h2>
+                <p>Browse every cataloged test, what it verifies, and the full command needed to run it.</p>
+            </div>
+            <span class="arrow" aria-hidden="true">›</span>
+        </a>
+    </section>
+
+    <p class="footer">IDEA-X128 is experimental research code and is not intended for production cryptography.</p>
+</main>
 </body>
 </html>
