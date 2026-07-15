@@ -17,6 +17,12 @@ This repository is primarily a research and learning project. It is not audited 
 - Cryptanalysis tests for diffusion, avalanche behavior, key schedule diffusion, and differential summaries.
 - Professional HTML documentation for the algorithm and the test catalog.
 
+## Online Documentation
+
+- [Manual home page](https://congress-articles.github.io/IDEA-X128/) - Project documentation landing page.
+- [Algorithm description](https://congress-articles.github.io/IDEA-X128/algoritmo-idea-x128/) - IDEA-X128 algorithm reference.
+- [Algorithm tests](https://congress-articles.github.io/IDEA-X128/teste-manual/) - Test catalog and execution commands.
+
 ## Repository Layout
 
 ```text
