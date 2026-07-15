@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="en" data-language="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDEA-X128 Algorithm Reference</title>
+<style>
+:root {
+    color-scheme: light;
+    --bg: #f4f6f1;
+    --paper: #fffefd;
+    --paper-2: #eef3ed;
+    --ink: #18211f;
+    --muted: #5d6965;
+    --line: #d5ded5;
+    --line-strong: #adbdaf;
+    --teal: #08756f;
+    --teal-2: #cbe8e3;
+    --blue: #315ba8;
+    --blue-2: #dfe8fb;
+    --amber: #b66a04;
+    --amber-2: #ffe3ac;
+    --red: #a94739;
+    --red-2: #f8ded9;
+    --code-bg: #141918;
+    --code-ink: #e9f5ef;
+    --shadow: 0 18px 54px rgba(22, 36, 32, 0.12);
+    --radius: 8px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background:
+        linear-gradient(90deg, rgba(8, 117, 111, 0.055) 1px, transparent 1px) 0 0 / 42px 42px,
+        linear-gradient(180deg, rgba(49, 91, 168, 0.05) 1px, transparent 1px) 0 0 / 42px 42px,
+        var(--bg);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.55;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+code,
+pre {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", ui-monospace, monospace;
+}
+
+code {
+    overflow-wrap: anywhere;
+}
+
+.page {
+    width: min(1480px, calc(100vw - 32px));
+    margin: 0 auto;
+    padding: 28px 0 56px;
+}
+
+.topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 22px;
+}
+
+.brand {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.mark {
+    width: 58px;
+    height: 58px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 9px;
+}
+
+.mark span {
+    border-radius: 2px;
+    background: var(--teal);
+}
+
+.mark span:nth-child(3n) {
+    background: var(--amber);
+}
+
+.mark span:nth-child(5n) {
+    background: var(--blue);
+}
+
+.eyebrow {
+    margin: 0 0 4px;
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2.15rem, 5vw, 4.5rem);
+    line-height: 0.96;
+    letter-spacing: 0;
+}
+
+.subtitle {
+    max-width: 960px;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.language-panel {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 254, 253, 0.92);
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+}
+
+.language-panel strong {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.segmented button {
+    min-height: 38px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    padding: 0 12px;
+    font-weight: 900;
+}
+
+.segmented button[aria-pressed="true"] {
+    background: var(--teal);
+    color: #fff;
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 22px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.metric {
+    min-height: 128px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    padding: 16px;
+    box-shadow: var(--shadow);
+}
+
+.metric strong {
+    display: block;
+    font-size: 2.25rem;
+    line-height: 1;
+}
+
+.metric span {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-weight: 800;
+}
+
+.pipeline {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    padding: 18px;
+    box-shadow: var(--shadow);
+}
+
+.pipeline-track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.stage {
+    min-height: 156px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.stage:nth-child(2) {
+    background: var(--teal-2);
+}
+
+.stage:nth-child(3) {
+    background: var(--blue-2);
+}
+
+.stage:nth-child(4) {
+    background: var(--amber-2);
+}
+
+.stage strong {
+    display: block;
+    font-size: 1.02rem;
+}
+
+.stage span {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.stage .symbol {
+    font-size: 2rem;
+    font-weight: 950;
+}
+
+.toolbar {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    margin: 22px 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 254, 253, 0.92);
+    box-shadow: var(--shadow);
+}
+
+.field label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.field input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    padding: 0 12px;
+}
+
+.segmented-button {
+    min-width: 112px;
+    height: 42px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--ink);
+    color: #fff;
+    padding: 0 14px;
+    font-weight: 900;
+}
+
+.segmented-button:hover,
+.segmented-button:focus-visible {
+    background: var(--teal);
+    outline: none;
+}
+
+.doc-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.sidebar {
+    position: sticky;
+    top: 18px;
+    display: grid;
+    gap: 14px;
+}
+
+.toc,
+.legend {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.toc-title,
+.legend-title {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+    font-weight: 950;
+}
+
+.toc a {
+    display: block;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.toc a:last-child {
+    border-bottom: 0;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+    background: var(--paper-2);
+    color: var(--ink);
+    outline: none;
+}
+
+.legend-list {
+    display: grid;
+    gap: 0;
+}
+
+.legend-item {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 750;
+}
+
+.legend-item:last-child {
+    border-bottom: 0;
+}
+
+.dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+}
+
+.dot.teal {
+    background: var(--teal);
+}
+
+.dot.blue {
+    background: var(--blue);
+}
+
+.dot.amber {
+    background: var(--amber);
+}
+
+.dot.red {
+    background: var(--red);
+}
+
+.content {
+    display: grid;
+    gap: 18px;
+}
+
+.content[hidden] {
+    display: none;
+}
+
+.section {
+    scroll-margin-top: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(255, 254, 253, 0.96);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.section-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 18px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(8, 117, 111, 0.12), rgba(49, 91, 168, 0.08));
+}
+
+.number {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 950;
+}
+
+h2,
+h3,
+h4 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.35rem;
+}
+
+h3 {
+    margin-top: 22px;
+    font-size: 1.1rem;
+}
+
+h4 {
+    margin-top: 16px;
+    font-size: 1rem;
+}
+
+.section-body {
+    padding: 18px;
+}
+
+.section-body > *:first-child {
+    margin-top: 0;
+}
+
+.section-body > *:last-child {
+    margin-bottom: 0;
+}
+
+p {
+    margin: 0 0 14px;
+    color: var(--muted);
+}
+
+ul,
+ol {
+    margin: 0 0 16px;
+    padding-left: 22px;
+    color: var(--muted);
+}
+
+li + li {
+    margin-top: 6px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 12px 0 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background: var(--paper-2);
+    color: var(--ink);
+    font-size: 0.84rem;
+    text-transform: uppercase;
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+.code-card {
+    margin: 12px 0 18px;
+    border: 1px solid #2a3531;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--code-bg);
+}
+
+.code-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-bottom: 1px solid #2a3531;
+    color: #b8ccc5;
+    font-size: 0.78rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+pre {
+    margin: 0;
+    padding: 14px 12px 16px;
+    overflow-x: auto;
+    color: var(--code-ink);
+    font-size: 0.88rem;
+}
+
+.inline-code {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--paper-2);
+    padding: 1px 5px;
+    color: var(--ink);
+    font-size: 0.95em;
+}
+
+.callout {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius);
+    background: #fbfdfb;
+    padding: 12px 14px;
+    margin: 14px 0 18px;
+}
+
+.callout.warning {
+    border-left-color: var(--red);
+    background: var(--red-2);
+}
+
+.callout strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+}
+
+.flow div {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    padding: 12px;
+    font-weight: 850;
+}
+
+.flow span {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.empty {
+    display: none;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--muted);
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.empty.visible {
+    display: block;
+}
+
+.footer {
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-strong);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+mark {
+    background: #ffe08a;
+    color: var(--ink);
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+@media (max-width: 1150px) {
+    .hero,
+    .doc-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+    }
+
+    .toc {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .toc-title {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 780px) {
+    .page {
+        width: min(100% - 22px, 1480px);
+        padding-top: 18px;
+    }
+
+    .topbar,
+    .hero,
+    .metrics,
+    .pipeline-track,
+    .toolbar,
+    .flow,
+    .section-head {
+        grid-template-columns: 1fr;
+    }
+
+    .language-panel {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .toc {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+<main class="page">
+    <header class="topbar">
+        <div>
+            <div class="brand">
+                <div class="mark" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <div>
+                    <p class="eyebrow" data-i18n="eyebrow"></p>
+                    <h1 data-i18n="title"></h1>
+                </div>
+            </div>
+            <p class="subtitle" data-i18n="subtitle"></p>
+        </div>
+        <section class="language-panel" aria-label="Language selector">
+            <strong data-i18n="language"></strong>
+            <div class="segmented">
+                <button type="button" data-language-button="en" aria-pressed="true">English</button>
+                <button type="button" data-language-button="pt" aria-pressed="false">Português</button>
+            </div>
+        </section>
+    </header>
+
+    <section class="hero" aria-label="Algorithm summary">
+        <div class="metrics">
+            <article class="metric"><strong>128</strong><span data-i18n="metricBlock"></span></article>
+            <article class="metric"><strong>12</strong><span data-i18n="metricIdea"></span></article>
+            <article class="metric"><strong>1296</strong><span data-i18n="metricDerived"></span></article>
+            <article class="metric"><strong>CTR</strong><span data-i18n="metricCtr"></span></article>
+        </div>
+        <aside class="pipeline">
+            <p class="eyebrow" data-i18n="pipelineTitle"></p>
+            <div class="pipeline-track">
+                <div class="stage">
+                    <strong data-i18n="stageOneTitle"></strong>
+                    <span data-i18n="stageOneText"></span>
+                    <div class="symbol">XOR</div>
+                </div>
+                <div class="stage">
+                    <strong data-i18n="stageTwoTitle"></strong>
+                    <span data-i18n="stageTwoText"></span>
+                    <div class="symbol">6x</div>
+                </div>
+                <div class="stage">
+                    <strong data-i18n="stageThreeTitle"></strong>
+                    <span data-i18n="stageThreeText"></span>
+                    <div class="symbol">3</div>
+                </div>
+                <div class="stage">
+                    <strong data-i18n="stageFourTitle"></strong>
+                    <span data-i18n="stageFourText"></span>
+                    <div class="symbol">SUM</div>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <section class="toolbar" aria-label="Document tools">
+        <div class="field">
+            <label for="search" data-i18n="searchLabel"></label>
+            <input id="search" type="search" autocomplete="off">
+        </div>
+        <div class="field">
+            <label>&nbsp;</label>
+            <button type="button" class="segmented-button" id="clearSearch" data-i18n="clearSearch"></button>
+        </div>
+    </section>
+
+    <section class="doc-layout">
+        <aside class="sidebar">
+            <nav class="toc" id="toc" aria-label="Table of contents"></nav>
+            <section class="legend">
+                <div class="legend-title" data-i18n="legendTitle"></div>
+                <div class="legend-list">
+                    <div class="legend-item"><span class="dot teal"></span><span data-i18n="legendKey"></span></div>
+                    <div class="legend-item"><span class="dot blue"></span><span data-i18n="legendBlock"></span></div>
+                    <div class="legend-item"><span class="dot amber"></span><span data-i18n="legendModes"></span></div>
+                    <div class="legend-item"><span class="dot red"></span><span data-i18n="legendWarning"></span></div>
+                </div>
+            </section>
+        </aside>
+
+        <div>
+            <article class="content" data-content="en">
+                <section class="section" id="en-intro" data-title="IDEA-X128 Algorithm">
+                    <header class="section-head"><div class="number">0</div><h2>IDEA-X128 Algorithm</h2></header>
+                    <div class="section-body">
+                        <p>This document describes the algorithm implemented in <code class="inline-code">src/idea_128.rs</code>. IDEA-X128 is an experimental 128-bit block cipher built from 12 executions of the original 64-bit IDEA primitive, with its own subkey schedule based on HKDF-SHA-512 and SHAKE256.</p>
+                        <p>The block core removes the block-dependent binary permutations from the previous composite IDEA design. The entire block transformation happens inside a 128-bit core: one 128-bit initial XOR, twelve internal IDEA executions, and one final 128-bit sum. The implementation also defines a CTR counter mode for messages larger than one block, using one random 256-bit nonce per message.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="en-1" data-title="General Parameters">
+                    <header class="section-head"><div class="number">1</div><h2>General Parameters</h2></header>
+                    <div class="section-body">
+                        <p>Block size:</p>
+                        <div class="code-card"><div class="code-label">block</div><pre><code>128 bits = 16 bytes</code></pre></div>
+                        <p>Accepted key sizes:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Option</th><th>Size</th></tr></thead><tbody><tr><td>128 bits</td><td>16 bytes</td></tr><tr><td>256 bits</td><td>32 bytes</td></tr><tr><td>384 bits</td><td>48 bytes</td></tr><tr><td>512 bits</td><td>64 bytes</td></tr></tbody></table></div>
+                        <p>Internal components:</p>
+                        <div class="code-card"><div class="code-label">components</div><pre><code>12 IDEA instances of 64 bits
+52 subkeys of 16 bits per IDEA instance
+1 initial XOR key of 128 bits
+1 final SUM key of 128 bits
+1 CTR counter of 128 bits derived from key and nonce
+1 external message nonce of 256 bits</code></pre></div>
+                        <p>Total material derived by SHAKE256:</p>
+                        <div class="code-card"><div class="code-label">derived material</div><pre><code>12 * 52 * 2 bytes + 16 bytes + 16 bytes + 16 bytes = 1296 bytes</code></pre></div>
+                        <p>Where:</p>
+                        <div class="code-card"><div class="code-label">layout</div><pre><code>12 * 52 * 2 = 1248 bytes for IDEA subkeys
+16 bytes for initial XOR
+16 bytes for final SUM
+16 bytes for CTR counter</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-2" data-title="Block Representation">
+                    <header class="section-head"><div class="number">2</div><h2>Block Representation</h2></header>
+                    <div class="section-body">
+                        <p>The 128-bit input block is interpreted in big-endian order and split into four 32-bit words:</p>
+                        <div class="code-card"><div class="code-label">block split</div><pre><code>P = A || B || C || D
+
+A, B, C, D: 32-bit words</code></pre></div>
+                        <p>Each internal IDEA execution receives two 32-bit words, forming one internal 64-bit block:</p>
+                        <div class="code-card"><div class="code-label">internal idea block</div><pre><code>IDEA(A, B) = IDEA64(A || B)</code></pre></div>
+                        <p>For the intermediate cycles, the words are grouped into two 64-bit blocks:</p>
+                        <div class="code-card"><div class="code-label">64-bit grouping</div><pre><code>AB = A || B
+CD = C || D</code></pre></div>
+                        <p>All conversions between bytes, <code class="inline-code">u32</code>, <code class="inline-code">u64</code>, and <code class="inline-code">u128</code> use big-endian order.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="en-3" data-title="Internal IDEA Primitive">
+                    <header class="section-head"><div class="number">3</div><h2>Internal IDEA Primitive</h2></header>
+                    <div class="section-body">
+                        <p>Each IDEA instance uses the original IDEA structure:</p>
+                        <div class="code-card"><div class="code-label">idea structure</div><pre><code>8 complete rounds + output transformation</code></pre></div>
+                        <p>Each instance receives exactly:</p>
+                        <div class="code-card"><div class="code-label">subkeys</div><pre><code>52 subkeys of 16 bits</code></pre></div>
+                        <p>The internal IDEA algorithm uses:</p>
+                        <ul>
+                            <li>multiplication modulo <code class="inline-code">65537</code>, with word zero representing <code class="inline-code">65536</code>;</li>
+                            <li>addition modulo <code class="inline-code">2^16</code>;</li>
+                            <li>bitwise XOR;</li>
+                            <li>decryption subkeys derived from encryption subkeys through multiplicative and additive inverses.</li>
+                        </ul>
+                        <p>The difference from original IDEA is the key schedule: IDEA-X128 does not use the original 25-bit rotation. All subkeys are derived by HKDF-SHA-512 followed by SHAKE256.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="en-4" data-title="Subkey Schedule">
+                    <header class="section-head"><div class="number">4</div><h2>Subkey Schedule</h2></header>
+                    <div class="section-body">
+                        <p>The subkey schedule has five parts: key-size validation, message nonce incorporation, HKDF-SHA-512 derivation, SHAKE256 expansion, and distribution of generated material.</p>
+                        <h3>4.1 Key-size validation</h3>
+                        <p>The initial key must have exactly the declared size:</p>
+                        <div class="code-card"><div class="code-label">valid sizes</div><pre><code>Bits128 -> 16 bytes
+Bits256 -> 32 bytes
+Bits384 -> 48 bytes
+Bits512 -> 64 bytes</code></pre></div>
+                        <p>If the actual key length does not match the declared size, creation of <code class="inline-code">Idea128</code> fails.</p>
+                        <h3>4.2 Message nonce</h3>
+                        <p>Each message must receive a random 256-bit nonce:</p>
+                        <div class="code-card"><div class="code-label">nonce</div><pre><code>N_msg = 32 random bytes</code></pre></div>
+                        <p>This nonce is not secret. It must be stored with the ciphertext so decryption can reconstruct the same key material.</p>
+                        <p>Before HKDF, the nonce is concatenated with the initial key:</p>
+                        <div class="code-card"><div class="code-label">input key material</div><pre><code>IKM = user_key || N_msg</code></pre></div>
+                        <p>Therefore the same user key produces different subkeys, initial XOR, final SUM, and CTR counter for each message.</p>
+                        <h3>4.3 HKDF-SHA-512</h3>
+                        <p>The <code class="inline-code">IKM</code> material feeds HKDF-SHA-512:</p>
+                        <div class="code-card"><div class="code-label">hkdf</div><pre><code>HKDF-SHA-512(
+    salt = salt_by_key_size,
+    input_key_material = IKM
+)</code></pre></div>
+                        <p>The <code class="inline-code">salt</code> is not an arbitrary string. For each key size, it is derived from a different window of the first 128 decimal digits of PI.</p>
+                        <p>Each window has 32 decimal digits. These 32 digits are interpreted as a 32-character hexadecimal string, converted into 16 bytes, and then digested by SHA3-256:</p>
+                        <div class="code-card"><div class="code-label">salt derivation</div><pre><code>salt = SHA3-256(bytes_hex(PI_window))</code></pre></div>
+                        <p>The windows used for <code class="inline-code">salt</code> are:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Key size</th><th>PI decimal digits used as hexadecimal</th></tr></thead><tbody><tr><td>128 bits</td><td><code>14159265358979323846264338327950</code></td></tr><tr><td>256 bits</td><td><code>28841971693993751058209749445923</code></td></tr><tr><td>384 bits</td><td><code>07816406286208998628034825342117</code></td></tr><tr><td>512 bits</td><td><code>06798214808651328230664709384460</code></td></tr></tbody></table></div>
+                        <p>The <code class="inline-code">info</code> field is also different for each key size. It uses the same procedure, but with the first 128 decimal digits of Euler's number. After SHA3-256, <code class="inline-code">key_size_bits</code> is appended:</p>
+                        <div class="code-card"><div class="code-label">info derivation</div><pre><code>info = SHA3-256(bytes_hex(Euler_window)) || key_size_bits</code></pre></div>
+                        <p>The windows used for <code class="inline-code">info</code> are:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Key size</th><th>Euler decimal digits used as hexadecimal</th></tr></thead><tbody><tr><td>128 bits</td><td><code>71828182845904523536028747135266</code></td></tr><tr><td>256 bits</td><td><code>24977572470936999595749669676277</code></td></tr><tr><td>384 bits</td><td><code>24076630353547594571382178525166</code></td></tr><tr><td>512 bits</td><td><code>42742746639193200305992181741359</code></td></tr></tbody></table></div>
+                        <p>The <code class="inline-code">key_size_bits</code> field is encoded in big-endian as a 16-bit integer:</p>
+                        <div class="code-card"><div class="code-label">key size encoding</div><pre><code>128 -> 0x0080
+256 -> 0x0100
+384 -> 0x0180
+512 -> 0x0200</code></pre></div>
+                        <p>HKDF expands a seed for SHAKE256. The seed length depends on the declared key size:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Key size</th><th>HKDF-SHA-512 output</th></tr></thead><tbody><tr><td>128 bits</td><td>64 bytes</td></tr><tr><td>256 bits</td><td>128 bytes</td></tr><tr><td>384 bits</td><td>256 bytes</td></tr><tr><td>512 bits</td><td>512 bytes</td></tr></tbody></table></div>
+                        <p>Compact form:</p>
+                        <div class="code-card"><div class="code-label">shake seed</div><pre><code>shake_seed = HKDF-Expand(
+    info = SHA3-256(bytes_hex(Euler_window)) || key_size_bits,
+    length = length_by_key
+)</code></pre></div>
+                        <p>This makes the same byte sequence produce different derivation domains when used with different declared key sizes. Using PI for <code class="inline-code">salt</code> and Euler for <code class="inline-code">info</code> makes the values deterministic, public, and derived from known mathematical constants.</p>
+                        <h3>4.4 SHAKE256</h3>
+                        <p>SHAKE256 then expands all operational material. The SHAKE256 input is the seed produced by HKDF-SHA-512:</p>
+                        <div class="code-card"><div class="code-label">shake input</div><pre><code>SHAKE256(shake_seed)</code></pre></div>
+                        <p>SHAKE256 receives 64, 128, 256, or 512 bytes depending on the declared key size.</p>
+                        <p>The output has 1296 bytes:</p>
+                        <div class="code-card"><div class="code-label">shake output</div><pre><code>derived[0..1248]    -> subkeys for the 12 IDEA instances
+derived[1248..1264] -> initial XOR key of 128 bits
+derived[1264..1280] -> final SUM key of 128 bits
+derived[1280..1296] -> initial CTR counter of 128 bits</code></pre></div>
+                        <h3>4.5 Subkey distribution</h3>
+                        <p>Each IDEA instance receives 104 bytes:</p>
+                        <div class="code-card"><div class="code-label">per instance</div><pre><code>52 subkeys * 2 bytes = 104 bytes</code></pre></div>
+                        <p>The distribution is sequential:</p>
+                        <div class="code-card"><div class="code-label">distribution</div><pre><code>IDEA[0]  receives derived[0..104]
+IDEA[1]  receives derived[104..208]
+IDEA[2]  receives derived[208..312]
+...
+IDEA[11] receives derived[1144..1248]</code></pre></div>
+                        <p>Each byte pair is interpreted as a big-endian <code class="inline-code">u16</code> subkey.</p>
+                        <p>The initial XOR and final sum keys are:</p>
+                        <div class="code-card"><div class="code-label">keys</div><pre><code>K_xor = u128::from_be_bytes(derived[1248..1264])
+K_sum = u128::from_be_bytes(derived[1264..1280])</code></pre></div>
+                        <p>The initial CTR-mode counter is:</p>
+                        <div class="code-card"><div class="code-label">ctr seed</div><pre><code>CTR_high      = u64::from_be_bytes(derived[1280..1288])
+CTR_low_start = u64::from_be_bytes(derived[1288..1296])</code></pre></div>
+                        <p>Because <code class="inline-code">derived</code> depends on <code class="inline-code">user_key || N_msg</code>, the initial counter is also message-specific.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="en-5" data-title="Block Encryption">
+                    <header class="section-head"><div class="number">5</div><h2>Block Encryption</h2></header>
+                    <div class="section-body">
+                        <p>Input:</p>
+                        <div class="code-card"><div class="code-label">input</div><pre><code>P = A || B || C || D</code></pre></div>
+                        <h3>5.1 Initial XOR</h3>
+                        <p>Before the first phase, the block receives a 128-bit XOR:</p>
+                        <div class="code-card"><div class="code-label">xor</div><pre><code>P0 = P XOR K_xor</code></pre></div>
+                        <p>The <code class="inline-code">P0</code> result is split into four 32-bit words:</p>
+                        <div class="code-card"><div class="code-label">split</div><pre><code>P0 = A || B || C || D</code></pre></div>
+                        <h3>5.2 First phase: complete graph among A, B, C, D</h3>
+                        <p>The first phase applies six IDEA executions over all pairs of the four 32-bit words.</p>
+                        <h4>Layer 1</h4>
+                        <div class="code-card"><div class="code-label">layer 1</div><pre><code>(A, B) = IDEA[0].enc(A, B)
+(C, D) = IDEA[1].enc(C, D)</code></pre></div>
+                        <h4>Layer 2</h4>
+                        <div class="code-card"><div class="code-label">layer 2</div><pre><code>(A, C) = IDEA[2].enc(A, C)
+(B, D) = IDEA[3].enc(B, D)</code></pre></div>
+                        <h4>Layer 3</h4>
+                        <div class="code-card"><div class="code-label">layer 3</div><pre><code>(A, D) = IDEA[4].enc(A, D)
+(B, C) = IDEA[5].enc(B, C)</code></pre></div>
+                        <p>After this step:</p>
+                        <div class="code-card"><div class="code-label">grouping</div><pre><code>AB = A || B
+CD = C || D</code></pre></div>
+                        <p>The calls inside each layer are independent, but the layers are sequential.</p>
+                        <h3>5.3 Second phase: three sequential AB/CD cycles</h3>
+                        <p>After the first phase, the algorithm executes three cycles. Each cycle uses two IDEA instances:</p>
+                        <div class="code-card"><div class="code-label">cycle instances</div><pre><code>cycle 0 uses IDEA[6]  and IDEA[7]
+cycle 1 uses IDEA[8]  and IDEA[9]
+cycle 2 uses IDEA[10] and IDEA[11]</code></pre></div>
+                        <p>For each cycle:</p>
+                        <div class="code-card"><div class="code-label">cycle</div><pre><code>AB* = AB XOR CD
+E   = IDEA[i].enc(AB*)
+
+CD* = CD XOR E
+F   = IDEA[i + 1].enc(CD*)
+
+AB  = F
+CD  = E</code></pre></div>
+                        <p>Compact formula:</p>
+                        <div class="code-card"><div class="code-label">cycle formula</div><pre><code>E = IDEA[i].enc(AB XOR CD)
+F = IDEA[i + 1].enc(CD XOR E)
+
+AB' = F
+CD' = E</code></pre></div>
+                        <p>This phase has six IDEA executions in total, but inside each cycle the two executions are dependent:</p>
+                        <div class="code-card"><div class="code-label">dependency</div><pre><code>F depends on E</code></pre></div>
+                        <p>Therefore these six IDEA calls are not directly parallelizable inside the same block.</p>
+                        <h3>5.4 Final 128-bit sum</h3>
+                        <p>After the three cycles, the 128-bit state is:</p>
+                        <div class="code-card"><div class="code-label">state</div><pre><code>S = AB || CD</code></pre></div>
+                        <p>The ciphertext is produced by addition modulo <code class="inline-code">2^128</code>:</p>
+                        <div class="code-card"><div class="code-label">sum</div><pre><code>C = S + K_sum mod 2^128</code></pre></div>
+                        <p>In code, this is done by:</p>
+                        <div class="code-card"><div class="code-label">rust</div><pre><code>u128::wrapping_add(K_sum)</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-6" data-title="Block Decryption">
+                    <header class="section-head"><div class="number">6</div><h2>Block Decryption</h2></header>
+                    <div class="section-body">
+                        <p>Decryption applies the inverse operations in reverse order.</p>
+                        <p>Input:</p>
+                        <div class="code-card"><div class="code-label">input</div><pre><code>C = 128-bit encrypted block</code></pre></div>
+                        <h3>6.1 Remove final SUM</h3>
+                        <p>First, remove the final sum:</p>
+                        <div class="code-card"><div class="code-label">subtract</div><pre><code>S = C - K_sum mod 2^128</code></pre></div>
+                        <p>In code, this is done by:</p>
+                        <div class="code-card"><div class="code-label">rust</div><pre><code>u128::wrapping_sub(K_sum)</code></pre></div>
+                        <p>Then:</p>
+                        <div class="code-card"><div class="code-label">split</div><pre><code>AB = high bits of S
+CD = low bits of S</code></pre></div>
+                        <h3>6.2 Reverse the three AB/CD cycles</h3>
+                        <p>The cycles are reversed in this order:</p>
+                        <div class="code-card"><div class="code-label">reverse order</div><pre><code>cycle 2
+cycle 1
+cycle 0</code></pre></div>
+                        <p>During encryption of one cycle:</p>
+                        <div class="code-card"><div class="code-label">forward cycle</div><pre><code>E = IDEA[i].enc(old_AB XOR old_CD)
+F = IDEA[i + 1].enc(old_CD XOR E)
+
+new_AB = F
+new_CD = E</code></pre></div>
+                        <p>Therefore, during decryption:</p>
+                        <div class="code-card"><div class="code-label">inverse cycle</div><pre><code>E = new_CD
+F = new_AB
+
+old_CD = IDEA[i + 1].dec(F) XOR E
+old_AB = IDEA[i].dec(E) XOR old_CD</code></pre></div>
+                        <p>As steps:</p>
+                        <div class="code-card"><div class="code-label">steps</div><pre><code>E  = CD
+F  = AB
+CD = IDEA[i + 1].dec(F) XOR E
+AB = IDEA[i].dec(E) XOR CD</code></pre></div>
+                        <p>After the three inverse cycles:</p>
+                        <div class="code-card"><div class="code-label">state</div><pre><code>AB = A || B
+CD = C || D</code></pre></div>
+                        <h3>6.3 Reverse the first phase</h3>
+                        <p>The state is split back into:</p>
+                        <div class="code-card"><div class="code-label">words</div><pre><code>A || B || C || D</code></pre></div>
+                        <p>The six executions of the first phase are inverted in reverse order.</p>
+                        <h4>Inverse layer 3</h4>
+                        <div class="code-card"><div class="code-label">inverse layer 3</div><pre><code>(A, D) = IDEA[4].dec(A, D)
+(B, C) = IDEA[5].dec(B, C)</code></pre></div>
+                        <h4>Inverse layer 2</h4>
+                        <div class="code-card"><div class="code-label">inverse layer 2</div><pre><code>(A, C) = IDEA[2].dec(A, C)
+(B, D) = IDEA[3].dec(B, D)</code></pre></div>
+                        <h4>Inverse layer 1</h4>
+                        <div class="code-card"><div class="code-label">inverse layer 1</div><pre><code>(A, B) = IDEA[0].dec(A, B)
+(C, D) = IDEA[1].dec(C, D)</code></pre></div>
+                        <p>After the inverse layers:</p>
+                        <div class="code-card"><div class="code-label">state</div><pre><code>P0 = A || B || C || D</code></pre></div>
+                        <h3>6.4 Remove initial XOR</h3>
+                        <p>The initial XOR is removed by applying the same key:</p>
+                        <div class="code-card"><div class="code-label">xor</div><pre><code>P = P0 XOR K_xor</code></pre></div>
+                        <p>The recovered plaintext is:</p>
+                        <div class="code-card"><div class="code-label">output</div><pre><code>P</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-7" data-title="Operation Count Per Block">
+                    <header class="section-head"><div class="number">7</div><h2>Operation Count Per Block</h2></header>
+                    <div class="section-body">
+                        <p>Per 128-bit block, encryption executes:</p>
+                        <div class="code-card"><div class="code-label">encryption count</div><pre><code>1 initial XOR of 128 bits
+6 IDEA executions in the first phase
+6 IDEA executions in the three AB/CD cycles
+1 final sum of 128 bits</code></pre></div>
+                        <p>Total:</p>
+                        <div class="code-card"><div class="code-label">total</div><pre><code>XOR128 + 12 IDEA executions + SUM128</code></pre></div>
+                        <p>Decryption executes the same amount:</p>
+                        <div class="code-card"><div class="code-label">decryption count</div><pre><code>SUB128 + 12 IDEA_DEC executions + XOR128</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-8" data-title="Parallelism">
+                    <header class="section-head"><div class="number">8</div><h2>Parallelism</h2></header>
+                    <div class="section-body">
+                        <p>Inside one block:</p>
+                        <ul>
+                            <li>the two calls in layer 1 can run in parallel;</li>
+                            <li>the two calls in layer 2 can run in parallel;</li>
+                            <li>the two calls in layer 3 can run in parallel;</li>
+                            <li>the three AB/CD cycles are internally sequential, because the second call of each cycle depends on the first.</li>
+                        </ul>
+                        <p>Between blocks:</p>
+                        <div class="code-card"><div class="code-label">parallel blocks</div><pre><code>independent blocks can be encrypted or decrypted in parallel</code></pre></div>
+                        <p>The implemented parallel API splits the buffer into ranges of 128-bit blocks and distributes those ranges among up to 8 threads.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="en-9" data-title="Usage Notes">
+                    <header class="section-head"><div class="number">9</div><h2>Usage Notes</h2></header>
+                    <div class="section-body">
+                        <p>The implemented <code class="inline-code">Idea128</code> is a 128-bit block primitive with an experimental CTR mode for encrypting messages larger than one block. By itself, it does not define an authenticated file-encryption mode.</p>
+                        <p>For real file usage, a higher layer still has to handle:</p>
+                        <ul>
+                            <li>storage and uniqueness of the 256-bit nonce per message;</li>
+                            <li>storage of the 128-bit IV when the mode is CBC;</li>
+                            <li>the number of random bytes added to the final block when the mode requires padding;</li>
+                            <li>authentication, for example with a MAC covering header and ciphertext.</li>
+                        </ul>
+                        <div class="callout warning"><strong>Critical CTR rule</strong><p>CTR mode does not require padding because the final partial block uses only the required bytes of the keystream. The message nonce must never be reused with the same key, because that would reconstruct the same operational material and could reuse the keystream.</p></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-10" data-title="Operation Modes">
+                    <header class="section-head"><div class="number">10</div><h2>Operation Modes</h2></header>
+                    <div class="section-body">
+                        <h3>10.1 ECB</h3>
+                        <p>In ECB mode, each 128-bit block is encrypted directly by the <code class="inline-code">IDEA128.enc</code> primitive.</p>
+                        <p>Material per message:</p>
+                        <div class="code-card"><div class="code-label">ecb material</div><pre><code>N_msg: random 256-bit nonce used before HKDF-SHA-512</code></pre></div>
+                        <p>There is no IV. Equal blocks inside the same message still produce equal ciphertext blocks, so ECB should be treated only as a primitive test mode, not as a recommended mode for real files.</p>
+                        <h3>10.2 CBC</h3>
+                        <p>In CBC mode, the message uses two public values:</p>
+                        <div class="code-card"><div class="code-label">cbc material</div><pre><code>N_msg: random 256-bit nonce used before HKDF-SHA-512
+IV:    random 128-bit initialization vector</code></pre></div>
+                        <p>The nonce changes all operational cipher material for the message. The IV avoids repetition in the first block of CBC chaining.</p>
+                        <p>Encryption:</p>
+                        <div class="code-card"><div class="code-label">cbc encryption</div><pre><code>C_0 = IDEA128.enc(P_0 XOR IV)
+C_j = IDEA128.enc(P_j XOR C_{j-1})</code></pre></div>
+                        <p>Decryption:</p>
+                        <div class="code-card"><div class="code-label">cbc decryption</div><pre><code>P_0 = IDEA128.dec(C_0) XOR IV
+P_j = IDEA128.dec(C_j) XOR C_{j-1}</code></pre></div>
+                        <p>The minimum CBC header is:</p>
+                        <div class="code-card"><div class="code-label">cbc header</div><pre><code>N_msg || IV || ciphertext</code></pre></div>
+                        <h3>10.3 CTR</h3>
+                        <p>Counter mode turns IDEA-X128 into a block-based stream cipher. It does not encrypt the plaintext directly; instead, it encrypts counter blocks and XORs the generated stream with the message.</p>
+                        <p>Public material per message:</p>
+                        <div class="code-card"><div class="code-label">ctr material</div><pre><code>N_msg: random 256-bit nonce used before HKDF-SHA-512</code></pre></div>
+                        <p>The 128-bit counter is not stored separately: it is derived by SHAKE256 from <code class="inline-code">user_key || N_msg</code>.</p>
+                        <h3>10.4 File layer for arbitrary sizes</h3>
+                        <p>To encrypt files whose size is not a multiple of 16 bytes, the file layer uses a header field with the number of padding bytes added.</p>
+                        <p>In ECB mode:</p>
+                        <div class="code-card"><div class="code-label">ecb padding</div><pre><code>Padded = plaintext || random_padding
+padding_count = number of random bytes added, from 0 to 15</code></pre></div>
+                        <p>In CBC mode:</p>
+                        <div class="code-card"><div class="code-label">cbc padding</div><pre><code>Padded = plaintext || random_padding
+padding_count = number of random bytes added, from 0 to 15</code></pre></div>
+                        <p>During ECB and CBC decryption, the header value <code class="inline-code">padding_count</code> indicates how many final bytes must be ignored after decryption. Padding bytes must be random and generated by a source suitable for cryptography.</p>
+                        <p>In CTR mode:</p>
+                        <div class="code-card"><div class="code-label">ctr padding</div><pre><code>padding_count = 0</code></pre></div>
+                        <p>CTR does not add padding bytes because the final partial block uses only the required bytes of the keystream.</p>
+                        <p>The file test uses one uniform header for all modes:</p>
+                        <div class="code-card"><div class="code-label">uniform header</div><pre><code>magic || mode || padding_count || N_msg || IV || ciphertext</code></pre></div>
+                        <p>The fixed header has 58 bytes before the ciphertext:</p>
+                        <div class="code-card"><div class="code-label">fixed header size</div><pre><code>8 bytes  magic
+1 byte   mode
+1 byte   padding_count
+32 bytes N_msg
+16 bytes IV</code></pre></div>
+                        <p>The fields are:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Field</th><th>Size</th><th>Description</th></tr></thead><tbody><tr><td><code>magic</code></td><td>8 bytes</td><td>Identifier for the test file format. In the current implementation, the value is <code>I128FILE</code>. It allows data that is not in the expected format to be rejected before decryption is attempted.</td></tr><tr><td><code>mode</code></td><td>1 byte</td><td>Operation-mode code used in the ciphertext: <code>1 = ECB</code>, <code>2 = CBC</code>, <code>3 = CTR</code>.</td></tr><tr><td><code>padding_count</code></td><td>1 byte</td><td>Number of random bytes added to the end of the plaintext before encryption. In ECB and CBC the value is between <code>0</code> and <code>15</code>. In CTR it is always <code>0</code>, because CTR does not add padding.</td></tr><tr><td><code>N_msg</code></td><td>32 bytes</td><td>Public random message nonce. It is concatenated to the user key before HKDF-SHA-512 so IDEA subkeys, <code>K_xor</code>, <code>K_sum</code>, and the CTR counter differ for each message.</td></tr><tr><td><code>IV</code></td><td>16 bytes</td><td>Public CBC initialization vector. In CBC mode it must be random and unique per message. In ECB and CTR it is reserved in the header to keep the format uniform; in the current test implementation it is zero-filled in those modes.</td></tr><tr><td><code>ciphertext</code></td><td>variable</td><td>Encrypted content. In ECB and CBC the size is always a multiple of 16 bytes. In CTR the size equals the original plaintext size.</td></tr></tbody></table></div>
+                        <p>During decryption, reading happens in this order:</p>
+                        <ol>
+                            <li>verify <code class="inline-code">magic</code>;</li>
+                            <li>read <code class="inline-code">mode</code> to select ECB, CBC, or CTR;</li>
+                            <li>read <code class="inline-code">padding_count</code>;</li>
+                            <li>read <code class="inline-code">N_msg</code> and rebuild key material with HKDF-SHA-512 and SHAKE256;</li>
+                            <li>read <code class="inline-code">IV</code>, used only in CBC;</li>
+                            <li>decrypt <code class="inline-code">ciphertext</code>;</li>
+                            <li>in ECB and CBC, remove the final <code class="inline-code">padding_count</code> bytes from the recovered plaintext;</li>
+                            <li>in CTR, <code class="inline-code">padding_count</code> must be <code class="inline-code">0</code> and no byte is removed.</li>
+                        </ol>
+                        <div class="callout warning"><strong>Header authenticity</strong><p>This header is public. It must not be treated as secret. In a real file format, the header must also be authenticated together with the ciphertext to prevent modification of mode, nonce, IV, or padding counter.</p></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-11" data-title="CTR Counter Mode">
+                    <header class="section-head"><div class="number">11</div><h2>CTR Counter Mode</h2></header>
+                    <div class="section-body">
+                        <p>This section details the internal behavior of CTR mode.</p>
+                        <p>Each counter block has 128 bits:</p>
+                        <div class="code-card"><div class="code-label">counter block</div><pre><code>T_j = CTR_high || CTR_low_j</code></pre></div>
+                        <p>Where:</p>
+                        <div class="code-card"><div class="code-label">halves</div><pre><code>CTR_high: initial high 64 bits derived from user_key || N_msg
+CTR_low_j: low 64 bits in big-endian</code></pre></div>
+                        <p>The complete starting point is derived from SHAKE256:</p>
+                        <div class="code-card"><div class="code-label">ctr zero</div><pre><code>CTR_0 = CTR_high || CTR_low_start</code></pre></div>
+                        <p>Following blocks increment the complete counter in arithmetic modulo <code class="inline-code">2^128</code>:</p>
+                        <div class="code-card"><div class="code-label">increment</div><pre><code>CTR_j = CTR_0 + j mod 2^128</code></pre></div>
+                        <p>In the two-half representation, this means:</p>
+                        <div class="code-card"><div class="code-label">carry</div><pre><code>if CTR_low == 2^64 - 1 and is incremented:
+    CTR_low  = 0
+    CTR_high = CTR_high + 1 mod 2^64
+
+if CTR_high == 2^64 - 1 and is also incremented:
+    CTR_high = 0</code></pre></div>
+                        <p>Therefore the counter period is <code class="inline-code">2^128</code> blocks before repetition.</p>
+                        <p>For each block:</p>
+                        <div class="code-card"><div class="code-label">ctr encryption</div><pre><code>S_j = IDEA128.enc(T_j)
+C_j = P_j XOR S_j</code></pre></div>
+                        <p>For the final partial block, only the required first bytes of <code class="inline-code">S_j</code> are used.</p>
+                        <p>Decryption is identical:</p>
+                        <div class="code-card"><div class="code-label">ctr decryption</div><pre><code>S_j = IDEA128.enc(T_j)
+P_j = C_j XOR S_j</code></pre></div>
+                        <p>Because each <code class="inline-code">T_j</code> is independent, CTR blocks can be processed in parallel. The implementation splits the message into block ranges and distributes those ranges among up to 8 threads.</p>
+                        <div class="callout warning"><strong>Critical rule</strong><div class="code-card"><div class="code-label">never reuse</div><pre><code>Never reuse the same pair (user_key, N_msg).</code></pre></div><p>If the same CTR stream is reused:</p><div class="code-card"><div class="code-label">leak</div><pre><code>C1 XOR C2 = P1 XOR P2</code></pre></div><p>That leaks a direct relationship between the plaintexts.</p></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-12" data-title="Encryption Summary">
+                    <header class="section-head"><div class="number">12</div><h2>Encryption Summary</h2></header>
+                    <div class="section-body">
+                        <div class="code-card"><div class="code-label">encryption pseudocode</div><pre><code>Input:
+    P = A || B || C || D
+
+Initial XOR:
+    P0 = P XOR K_xor
+    P0 = A || B || C || D
+
+Phase 1:
+    (A, B) = IDEA[0].enc(A, B)
+    (C, D) = IDEA[1].enc(C, D)
+    (A, C) = IDEA[2].enc(A, C)
+    (B, D) = IDEA[3].enc(B, D)
+    (A, D) = IDEA[4].enc(A, D)
+    (B, C) = IDEA[5].enc(B, C)
+
+Grouping:
+    AB = A || B
+    CD = C || D
+
+Phase 2:
+    repeat for (i = 6, 8, 10):
+        E  = IDEA[i].enc(AB XOR CD)
+        F  = IDEA[i + 1].enc(CD XOR E)
+        AB = F
+        CD = E
+
+SUM:
+    C = (AB || CD) + K_sum mod 2^128</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="en-13" data-title="Decryption Summary">
+                    <header class="section-head"><div class="number">13</div><h2>Decryption Summary</h2></header>
+                    <div class="section-body">
+                        <div class="code-card"><div class="code-label">decryption pseudocode</div><pre><code>Input:
+    C
+
+Remove SUM:
+    S = C - K_sum mod 2^128
+    AB = high64(S)
+    CD = low64(S)
+
+Reverse phase 2:
+    repeat for (i = 10, 8, 6):
+        E       = CD
+        F       = AB
+        CD_old  = IDEA[i + 1].dec(F) XOR E
+        AB_old  = IDEA[i].dec(E) XOR CD_old
+        AB      = AB_old
+        CD      = CD_old
+
+Separate:
+    A || B = AB
+    C || D = CD
+
+Reverse phase 1:
+    (A, D) = IDEA[4].dec(A, D)
+    (B, C) = IDEA[5].dec(B, C)
+    (A, C) = IDEA[2].dec(A, C)
+    (B, D) = IDEA[3].dec(B, D)
+    (A, B) = IDEA[0].dec(A, B)
+    (C, D) = IDEA[1].dec(C, D)
+
+Remove initial XOR:
+    P0 = A || B || C || D
+    P = P0 XOR K_xor
+
+Output:
+    P</code></pre></div>
+                    </div>
+                </section>
+            </article>
+
+            <article class="content" data-content="pt" hidden>
+                <section class="section" id="pt-intro" data-title="Algoritmo IDEA-X128">
+                    <header class="section-head"><div class="number">0</div><h2>Algoritmo IDEA-X128</h2></header>
+                    <div class="section-body">
+                        <p>Este documento descreve o algoritmo implementado em <code class="inline-code">src/idea_128.rs</code>. O IDEA-X128 é uma cifra experimental de bloco de 128 bits construída a partir de 12 execuções do IDEA original de 64 bits, com escalonamento de subchaves próprio baseado em HKDF-SHA-512 e SHAKE256.</p>
+                        <p>O núcleo de bloco elimina as permutações binárias dependentes de bloco do IDEA composto anterior. Toda a transformação de bloco ocorre dentro de um núcleo de 128 bits, com um XOR inicial de 128 bits, doze execuções IDEA internas e uma soma final de 128 bits. A implementação também define um modo contador CTR para cifrar mensagens maiores que um bloco, usando um nonce aleatório de 256 bits por mensagem.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-1" data-title="Parâmetros gerais">
+                    <header class="section-head"><div class="number">1</div><h2>Parâmetros gerais</h2></header>
+                    <div class="section-body">
+                        <p>Bloco:</p>
+                        <div class="code-card"><div class="code-label">bloco</div><pre><code>128 bits = 16 bytes</code></pre></div>
+                        <p>Tamanhos de chave aceitos:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Opção</th><th>Tamanho</th></tr></thead><tbody><tr><td>128 bits</td><td>16 bytes</td></tr><tr><td>256 bits</td><td>32 bytes</td></tr><tr><td>384 bits</td><td>48 bytes</td></tr><tr><td>512 bits</td><td>64 bytes</td></tr></tbody></table></div>
+                        <p>Componentes internos:</p>
+                        <div class="code-card"><div class="code-label">componentes</div><pre><code>12 instâncias IDEA de 64 bits
+52 subchaves de 16 bits por instância IDEA
+1 chave XOR inicial de 128 bits
+1 chave SUM final de 128 bits
+1 contador CTR de 128 bits derivado de chave e nonce
+1 nonce externo de mensagem de 256 bits</code></pre></div>
+                        <p>Material total derivado por SHAKE256:</p>
+                        <div class="code-card"><div class="code-label">material derivado</div><pre><code>12 * 52 * 2 bytes + 16 bytes + 16 bytes + 16 bytes = 1296 bytes</code></pre></div>
+                        <p>Onde:</p>
+                        <div class="code-card"><div class="code-label">layout</div><pre><code>12 * 52 * 2 = 1248 bytes para subchaves IDEA
+16 bytes para XOR inicial
+16 bytes para SUM final
+16 bytes para contador CTR</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-2" data-title="Representação do bloco">
+                    <header class="section-head"><div class="number">2</div><h2>Representação do bloco</h2></header>
+                    <div class="section-body">
+                        <p>O bloco de entrada de 128 bits é interpretado em ordem big-endian e dividido em quatro palavras de 32 bits:</p>
+                        <div class="code-card"><div class="code-label">divisão do bloco</div><pre><code>P = A || B || C || D
+
+A, B, C, D: palavras de 32 bits</code></pre></div>
+                        <p>Cada execução interna do IDEA recebe duas palavras de 32 bits, formando um bloco interno de 64 bits:</p>
+                        <div class="code-card"><div class="code-label">bloco idea interno</div><pre><code>IDEA(A, B) = IDEA64(A || B)</code></pre></div>
+                        <p>Para os ciclos intermediários, as palavras são agrupadas em dois blocos de 64 bits:</p>
+                        <div class="code-card"><div class="code-label">agrupamento de 64 bits</div><pre><code>AB = A || B
+CD = C || D</code></pre></div>
+                        <p>Todas as conversões entre bytes, <code class="inline-code">u32</code>, <code class="inline-code">u64</code> e <code class="inline-code">u128</code> usam ordem big-endian.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-3" data-title="Primitiva IDEA interna">
+                    <header class="section-head"><div class="number">3</div><h2>Primitiva IDEA interna</h2></header>
+                    <div class="section-body">
+                        <p>Cada instância IDEA usa a estrutura original do IDEA:</p>
+                        <div class="code-card"><div class="code-label">estrutura idea</div><pre><code>8 rodadas completas + transformação de saída</code></pre></div>
+                        <p>Cada instância recebe exatamente:</p>
+                        <div class="code-card"><div class="code-label">subchaves</div><pre><code>52 subchaves de 16 bits</code></pre></div>
+                        <p>O algoritmo IDEA interno usa:</p>
+                        <ul>
+                            <li>multiplicação módulo <code class="inline-code">65537</code>, com a palavra zero representando <code class="inline-code">65536</code>;</li>
+                            <li>soma módulo <code class="inline-code">2^16</code>;</li>
+                            <li>XOR bit a bit;</li>
+                            <li>subchaves de decifragem derivadas a partir das subchaves de cifragem por inversos multiplicativos e aditivos.</li>
+                        </ul>
+                        <p>A diferença em relação ao IDEA original está no escalonamento de chaves: o IDEA-X128 não usa a rotação original de 25 bits. Todas as subchaves são derivadas por HKDF-SHA-512 seguido de SHAKE256.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-4" data-title="Escalonamento de subchaves">
+                    <header class="section-head"><div class="number">4</div><h2>Escalonamento de subchaves</h2></header>
+                    <div class="section-body">
+                        <p>O escalonamento de subchaves possui cinco partes: validação do tamanho da chave, incorporação do nonce de mensagem, derivação por HKDF-SHA-512, expansão por SHAKE256 e distribuição do material gerado.</p>
+                        <h3>4.1 Validação do tamanho da chave</h3>
+                        <p>A chave inicial deve ter exatamente o tamanho declarado:</p>
+                        <div class="code-card"><div class="code-label">tamanhos válidos</div><pre><code>Bits128 -> 16 bytes
+Bits256 -> 32 bytes
+Bits384 -> 48 bytes
+Bits512 -> 64 bytes</code></pre></div>
+                        <p>Se o tamanho real da chave não corresponder ao tamanho declarado, a criação do <code class="inline-code">Idea128</code> falha.</p>
+                        <h3>4.2 Nonce de mensagem</h3>
+                        <p>Cada mensagem deve receber um nonce aleatório de 256 bits:</p>
+                        <div class="code-card"><div class="code-label">nonce</div><pre><code>N_msg = 32 bytes aleatórios</code></pre></div>
+                        <p>Esse nonce não é secreto. Ele deve ser armazenado junto ao ciphertext para que a decifragem consiga reconstruir o mesmo material de chave.</p>
+                        <p>Antes do HKDF, o nonce é concatenado com a chave inicial:</p>
+                        <div class="code-card"><div class="code-label">material de entrada</div><pre><code>IKM = chave_usuario || N_msg</code></pre></div>
+                        <p>Assim, a mesma chave de usuário produz subchaves, XOR inicial, SUM final e contador CTR diferentes para cada mensagem.</p>
+                        <h3>4.3 HKDF-SHA-512</h3>
+                        <p>O material <code class="inline-code">IKM</code> alimenta HKDF-SHA-512:</p>
+                        <div class="code-card"><div class="code-label">hkdf</div><pre><code>HKDF-SHA-512(
+    salt = salt_por_tamanho_de_chave,
+    input_key_material = IKM
+)</code></pre></div>
+                        <p>O <code class="inline-code">salt</code> não é uma string arbitrária. Para cada tamanho de chave, ele é derivado de uma janela diferente das primeiras 128 casas decimais de PI.</p>
+                        <p>Cada janela possui 32 dígitos decimais. Esses 32 dígitos são interpretados como uma string hexadecimal de 32 caracteres, convertidos em 16 bytes, e então digeridos por SHA3-256:</p>
+                        <div class="code-card"><div class="code-label">derivação do salt</div><pre><code>salt = SHA3-256(bytes_hex(janela_PI))</code></pre></div>
+                        <p>As janelas usadas para <code class="inline-code">salt</code> são:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Tamanho da chave</th><th>Casas decimais de PI usadas como hexadecimal</th></tr></thead><tbody><tr><td>128 bits</td><td><code>14159265358979323846264338327950</code></td></tr><tr><td>256 bits</td><td><code>28841971693993751058209749445923</code></td></tr><tr><td>384 bits</td><td><code>07816406286208998628034825342117</code></td></tr><tr><td>512 bits</td><td><code>06798214808651328230664709384460</code></td></tr></tbody></table></div>
+                        <p>O campo <code class="inline-code">info</code> também é diferente para cada tamanho de chave. Ele usa o mesmo procedimento, mas com as primeiras 128 casas decimais do número de Euler. Depois do hash SHA3-256, concatena-se <code class="inline-code">key_size_bits</code>:</p>
+                        <div class="code-card"><div class="code-label">derivação do info</div><pre><code>info = SHA3-256(bytes_hex(janela_Euler)) || key_size_bits</code></pre></div>
+                        <p>As janelas usadas para <code class="inline-code">info</code> são:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Tamanho da chave</th><th>Casas decimais de Euler usadas como hexadecimal</th></tr></thead><tbody><tr><td>128 bits</td><td><code>71828182845904523536028747135266</code></td></tr><tr><td>256 bits</td><td><code>24977572470936999595749669676277</code></td></tr><tr><td>384 bits</td><td><code>24076630353547594571382178525166</code></td></tr><tr><td>512 bits</td><td><code>42742746639193200305992181741359</code></td></tr></tbody></table></div>
+                        <p>O campo <code class="inline-code">key_size_bits</code> é codificado em big-endian como inteiro de 16 bits:</p>
+                        <div class="code-card"><div class="code-label">codificação</div><pre><code>128 -> 0x0080
+256 -> 0x0100
+384 -> 0x0180
+512 -> 0x0200</code></pre></div>
+                        <p>O HKDF expande uma semente para o SHAKE256. O tamanho dessa semente depende do tamanho declarado da chave:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Tamanho da chave</th><th>Saída do HKDF-SHA-512</th></tr></thead><tbody><tr><td>128 bits</td><td>64 bytes</td></tr><tr><td>256 bits</td><td>128 bytes</td></tr><tr><td>384 bits</td><td>256 bytes</td></tr><tr><td>512 bits</td><td>512 bytes</td></tr></tbody></table></div>
+                        <p>Em forma compacta:</p>
+                        <div class="code-card"><div class="code-label">semente shake</div><pre><code>shake_seed = HKDF-Expand(
+    info = SHA3-256(bytes_hex(janela_Euler)) || key_size_bits,
+    length = tamanho_por_chave
+)</code></pre></div>
+                        <p>Isso faz com que a mesma sequência de bytes usada com tamanhos declarados diferentes produza domínios de derivação diferentes. O uso de PI para <code class="inline-code">salt</code> e Euler para <code class="inline-code">info</code> torna os valores determinísticos, públicos e derivados de constantes matemáticas conhecidas.</p>
+                        <h3>4.4 SHAKE256</h3>
+                        <p>Depois, SHAKE256 expande todo o material operacional. A entrada do SHAKE256 é a semente produzida pelo HKDF-SHA-512:</p>
+                        <div class="code-card"><div class="code-label">entrada shake</div><pre><code>SHAKE256(shake_seed)</code></pre></div>
+                        <p>Assim, o SHAKE256 recebe uma entrada de 64, 128, 256 ou 512 bytes, dependendo do tamanho declarado da chave.</p>
+                        <p>A saída possui 1296 bytes:</p>
+                        <div class="code-card"><div class="code-label">saída shake</div><pre><code>derived[0..1248]    -> subchaves das 12 instâncias IDEA
+derived[1248..1264] -> chave XOR inicial de 128 bits
+derived[1264..1280] -> chave SUM final de 128 bits
+derived[1280..1296] -> contador CTR inicial de 128 bits</code></pre></div>
+                        <h3>4.5 Distribuição das subchaves</h3>
+                        <p>Cada instância IDEA recebe 104 bytes:</p>
+                        <div class="code-card"><div class="code-label">por instância</div><pre><code>52 subchaves * 2 bytes = 104 bytes</code></pre></div>
+                        <p>A distribuição é sequencial:</p>
+                        <div class="code-card"><div class="code-label">distribuição</div><pre><code>IDEA[0]  recebe derived[0..104]
+IDEA[1]  recebe derived[104..208]
+IDEA[2]  recebe derived[208..312]
+...
+IDEA[11] recebe derived[1144..1248]</code></pre></div>
+                        <p>Cada par de bytes é interpretado como uma subchave <code class="inline-code">u16</code> big-endian.</p>
+                        <p>As chaves de XOR inicial e soma final são:</p>
+                        <div class="code-card"><div class="code-label">chaves</div><pre><code>K_xor = u128::from_be_bytes(derived[1248..1264])
+K_sum = u128::from_be_bytes(derived[1264..1280])</code></pre></div>
+                        <p>O contador inicial do modo CTR é:</p>
+                        <div class="code-card"><div class="code-label">semente ctr</div><pre><code>CTR_high      = u64::from_be_bytes(derived[1280..1288])
+CTR_low_start = u64::from_be_bytes(derived[1288..1296])</code></pre></div>
+                        <p>Como <code class="inline-code">derived</code> depende de <code class="inline-code">chave_usuario || N_msg</code>, o contador inicial também é específico da mensagem.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-5" data-title="Cifragem de bloco">
+                    <header class="section-head"><div class="number">5</div><h2>Cifragem de bloco</h2></header>
+                    <div class="section-body">
+                        <p>Entrada:</p>
+                        <div class="code-card"><div class="code-label">entrada</div><pre><code>P = A || B || C || D</code></pre></div>
+                        <h3>5.1 XOR inicial</h3>
+                        <p>Antes da primeira fase, o bloco recebe um XOR de 128 bits:</p>
+                        <div class="code-card"><div class="code-label">xor</div><pre><code>P0 = P XOR K_xor</code></pre></div>
+                        <p>O resultado <code class="inline-code">P0</code> é dividido em quatro palavras de 32 bits:</p>
+                        <div class="code-card"><div class="code-label">divisão</div><pre><code>P0 = A || B || C || D</code></pre></div>
+                        <h3>5.2 Primeira fase: grafo completo entre A, B, C, D</h3>
+                        <p>A primeira fase aplica seis execuções IDEA sobre todos os pares das quatro palavras de 32 bits.</p>
+                        <h4>Camada 1</h4>
+                        <div class="code-card"><div class="code-label">camada 1</div><pre><code>(A, B) = IDEA[0].enc(A, B)
+(C, D) = IDEA[1].enc(C, D)</code></pre></div>
+                        <h4>Camada 2</h4>
+                        <div class="code-card"><div class="code-label">camada 2</div><pre><code>(A, C) = IDEA[2].enc(A, C)
+(B, D) = IDEA[3].enc(B, D)</code></pre></div>
+                        <h4>Camada 3</h4>
+                        <div class="code-card"><div class="code-label">camada 3</div><pre><code>(A, D) = IDEA[4].enc(A, D)
+(B, C) = IDEA[5].enc(B, C)</code></pre></div>
+                        <p>Após esta etapa:</p>
+                        <div class="code-card"><div class="code-label">agrupamento</div><pre><code>AB = A || B
+CD = C || D</code></pre></div>
+                        <p>As chamadas dentro de cada camada são independentes entre si, mas as camadas são sequenciais.</p>
+                        <h3>5.3 Segunda fase: três ciclos sequenciais AB/CD</h3>
+                        <p>Depois da primeira fase, o algoritmo executa três ciclos. Cada ciclo usa duas instâncias IDEA:</p>
+                        <div class="code-card"><div class="code-label">instâncias por ciclo</div><pre><code>ciclo 0 usa IDEA[6]  e IDEA[7]
+ciclo 1 usa IDEA[8]  e IDEA[9]
+ciclo 2 usa IDEA[10] e IDEA[11]</code></pre></div>
+                        <p>Para cada ciclo:</p>
+                        <div class="code-card"><div class="code-label">ciclo</div><pre><code>AB* = AB XOR CD
+E   = IDEA[i].enc(AB*)
+
+CD* = CD XOR E
+F   = IDEA[i + 1].enc(CD*)
+
+AB  = F
+CD  = E</code></pre></div>
+                        <p>Em fórmula compacta:</p>
+                        <div class="code-card"><div class="code-label">fórmula do ciclo</div><pre><code>E = IDEA[i].enc(AB XOR CD)
+F = IDEA[i + 1].enc(CD XOR E)
+
+AB' = F
+CD' = E</code></pre></div>
+                        <p>Esta fase possui seis execuções IDEA no total, mas dentro de cada ciclo as duas execuções são dependentes:</p>
+                        <div class="code-card"><div class="code-label">dependência</div><pre><code>F depende de E</code></pre></div>
+                        <p>Portanto, esses seis IDEAs não são diretamente paralelizáveis dentro do mesmo bloco.</p>
+                        <h3>5.4 Soma final de 128 bits</h3>
+                        <p>Após os três ciclos, o estado de 128 bits é:</p>
+                        <div class="code-card"><div class="code-label">estado</div><pre><code>S = AB || CD</code></pre></div>
+                        <p>O ciphertext é produzido por uma soma módulo <code class="inline-code">2^128</code>:</p>
+                        <div class="code-card"><div class="code-label">soma</div><pre><code>C = S + K_sum mod 2^128</code></pre></div>
+                        <p>No código, isso é feito por:</p>
+                        <div class="code-card"><div class="code-label">rust</div><pre><code>u128::wrapping_add(K_sum)</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-6" data-title="Decifragem de bloco">
+                    <header class="section-head"><div class="number">6</div><h2>Decifragem de bloco</h2></header>
+                    <div class="section-body">
+                        <p>A decifragem aplica as operações inversas em ordem inversa.</p>
+                        <p>Entrada:</p>
+                        <div class="code-card"><div class="code-label">entrada</div><pre><code>C = bloco cifrado de 128 bits</code></pre></div>
+                        <h3>6.1 Remover SUM final</h3>
+                        <p>Primeiro, remove-se a soma final:</p>
+                        <div class="code-card"><div class="code-label">subtração</div><pre><code>S = C - K_sum mod 2^128</code></pre></div>
+                        <p>No código, isso é feito por:</p>
+                        <div class="code-card"><div class="code-label">rust</div><pre><code>u128::wrapping_sub(K_sum)</code></pre></div>
+                        <p>Depois:</p>
+                        <div class="code-card"><div class="code-label">divisão</div><pre><code>AB = bits altos de S
+CD = bits baixos de S</code></pre></div>
+                        <h3>6.2 Inverter os três ciclos AB/CD</h3>
+                        <p>Os ciclos são revertidos na ordem:</p>
+                        <div class="code-card"><div class="code-label">ordem reversa</div><pre><code>ciclo 2
+ciclo 1
+ciclo 0</code></pre></div>
+                        <p>Na cifragem de um ciclo:</p>
+                        <div class="code-card"><div class="code-label">ciclo direto</div><pre><code>E = IDEA[i].enc(AB_antigo XOR CD_antigo)
+F = IDEA[i + 1].enc(CD_antigo XOR E)
+
+AB_novo = F
+CD_novo = E</code></pre></div>
+                        <p>Logo, na decifragem:</p>
+                        <div class="code-card"><div class="code-label">ciclo inverso</div><pre><code>E = CD_novo
+F = AB_novo
+
+CD_antigo = IDEA[i + 1].dec(F) XOR E
+AB_antigo = IDEA[i].dec(E) XOR CD_antigo</code></pre></div>
+                        <p>Em passos:</p>
+                        <div class="code-card"><div class="code-label">passos</div><pre><code>E  = CD
+F  = AB
+CD = IDEA[i + 1].dec(F) XOR E
+AB = IDEA[i].dec(E) XOR CD</code></pre></div>
+                        <p>Ao final dos três ciclos inversos:</p>
+                        <div class="code-card"><div class="code-label">estado</div><pre><code>AB = A || B
+CD = C || D</code></pre></div>
+                        <h3>6.3 Inverter a primeira fase</h3>
+                        <p>O estado volta a ser dividido em:</p>
+                        <div class="code-card"><div class="code-label">palavras</div><pre><code>A || B || C || D</code></pre></div>
+                        <p>As seis execuções da primeira fase são invertidas em ordem reversa.</p>
+                        <h4>Camada 3 inversa</h4>
+                        <div class="code-card"><div class="code-label">camada 3 inversa</div><pre><code>(A, D) = IDEA[4].dec(A, D)
+(B, C) = IDEA[5].dec(B, C)</code></pre></div>
+                        <h4>Camada 2 inversa</h4>
+                        <div class="code-card"><div class="code-label">camada 2 inversa</div><pre><code>(A, C) = IDEA[2].dec(A, C)
+(B, D) = IDEA[3].dec(B, D)</code></pre></div>
+                        <h4>Camada 1 inversa</h4>
+                        <div class="code-card"><div class="code-label">camada 1 inversa</div><pre><code>(A, B) = IDEA[0].dec(A, B)
+(C, D) = IDEA[1].dec(C, D)</code></pre></div>
+                        <p>Ao final das camadas inversas:</p>
+                        <div class="code-card"><div class="code-label">estado</div><pre><code>P0 = A || B || C || D</code></pre></div>
+                        <h3>6.4 Remover XOR inicial</h3>
+                        <p>O XOR inicial é removido aplicando a mesma chave:</p>
+                        <div class="code-card"><div class="code-label">xor</div><pre><code>P = P0 XOR K_xor</code></pre></div>
+                        <p>O plaintext recuperado é:</p>
+                        <div class="code-card"><div class="code-label">saída</div><pre><code>P</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-7" data-title="Contagem de operações por bloco">
+                    <header class="section-head"><div class="number">7</div><h2>Contagem de operações por bloco</h2></header>
+                    <div class="section-body">
+                        <p>Por bloco de 128 bits, a cifragem executa:</p>
+                        <div class="code-card"><div class="code-label">contagem da cifragem</div><pre><code>1 XOR inicial de 128 bits
+6 execuções IDEA na primeira fase
+6 execuções IDEA nos três ciclos AB/CD
+1 soma final de 128 bits</code></pre></div>
+                        <p>Total:</p>
+                        <div class="code-card"><div class="code-label">total</div><pre><code>XOR128 + 12 execuções IDEA + SUM128</code></pre></div>
+                        <p>A decifragem executa a mesma quantidade:</p>
+                        <div class="code-card"><div class="code-label">contagem da decifragem</div><pre><code>SUB128 + 12 execuções IDEA_DEC + XOR128</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-8" data-title="Paralelismo">
+                    <header class="section-head"><div class="number">8</div><h2>Paralelismo</h2></header>
+                    <div class="section-body">
+                        <p>Dentro de um bloco:</p>
+                        <ul>
+                            <li>as duas chamadas da camada 1 podem ser paralelas;</li>
+                            <li>as duas chamadas da camada 2 podem ser paralelas;</li>
+                            <li>as duas chamadas da camada 3 podem ser paralelas;</li>
+                            <li>os três ciclos AB/CD são sequenciais internamente, porque a segunda chamada de cada ciclo depende da primeira.</li>
+                        </ul>
+                        <p>Entre blocos:</p>
+                        <div class="code-card"><div class="code-label">blocos paralelos</div><pre><code>blocos independentes podem ser cifrados ou decifrados em paralelo</code></pre></div>
+                        <p>A API paralela implementada divide o buffer em faixas de blocos de 128 bits e distribui essas faixas entre até 8 threads.</p>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-9" data-title="Observações de uso">
+                    <header class="section-head"><div class="number">9</div><h2>Observações de uso</h2></header>
+                    <div class="section-body">
+                        <p>O <code class="inline-code">Idea128</code> implementado aqui é uma primitiva de bloco de 128 bits com um modo CTR experimental para cifrar mensagens maiores que um bloco. Ele não define, por si só, um modo autenticado de cifragem de arquivos.</p>
+                        <p>Para uso em arquivos reais, ainda é necessário definir uma camada superior que trate:</p>
+                        <ul>
+                            <li>armazenamento e unicidade do nonce de 256 bits por mensagem;</li>
+                            <li>armazenamento do IV de 128 bits quando o modo for CBC;</li>
+                            <li>quantidade de bytes aleatórios adicionados no último bloco, quando o modo exigir padding;</li>
+                            <li>autenticação, por exemplo com MAC cobrindo cabeçalho e ciphertext.</li>
+                        </ul>
+                        <div class="callout warning"><strong>Regra crítica do CTR</strong><p>O modo CTR não exige padding, porque o último bloco parcial usa apenas os bytes necessários do fluxo de chave. O nonce de mensagem nunca deve ser reutilizado com a mesma chave, pois isso reconstruiria o mesmo material operacional e poderia reutilizar fluxo de chave.</p></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-10" data-title="Modos de operação">
+                    <header class="section-head"><div class="number">10</div><h2>Modos de operação</h2></header>
+                    <div class="section-body">
+                        <h3>10.1 ECB</h3>
+                        <p>No modo ECB, cada bloco de 128 bits é cifrado diretamente pela primitiva <code class="inline-code">IDEA128.enc</code>.</p>
+                        <p>Material por mensagem:</p>
+                        <div class="code-card"><div class="code-label">material ecb</div><pre><code>N_msg: nonce aleatório de 256 bits usado antes do HKDF-SHA-512</code></pre></div>
+                        <p>Não há IV. Blocos iguais dentro da mesma mensagem ainda produzem blocos cifrados iguais, portanto ECB deve ser tratado apenas como modo de teste da primitiva, não como modo recomendado para arquivos reais.</p>
+                        <h3>10.2 CBC</h3>
+                        <p>No modo CBC, a mensagem usa dois valores públicos:</p>
+                        <div class="code-card"><div class="code-label">material cbc</div><pre><code>N_msg: nonce aleatório de 256 bits usado antes do HKDF-SHA-512
+IV:    vetor inicial aleatório de 128 bits</code></pre></div>
+                        <p>O nonce muda todo o material operacional da cifra para a mensagem. O IV evita repetição no primeiro bloco do encadeamento CBC.</p>
+                        <p>Para cifragem:</p>
+                        <div class="code-card"><div class="code-label">cifragem cbc</div><pre><code>C_0 = IDEA128.enc(P_0 XOR IV)
+C_j = IDEA128.enc(P_j XOR C_{j-1})</code></pre></div>
+                        <p>Para decifragem:</p>
+                        <div class="code-card"><div class="code-label">decifragem cbc</div><pre><code>P_0 = IDEA128.dec(C_0) XOR IV
+P_j = IDEA128.dec(C_j) XOR C_{j-1}</code></pre></div>
+                        <p>O cabeçalho mínimo para CBC é:</p>
+                        <div class="code-card"><div class="code-label">cabeçalho cbc</div><pre><code>N_msg || IV || ciphertext</code></pre></div>
+                        <h3>10.3 CTR</h3>
+                        <p>O modo contador transforma o IDEA-X128 em uma cifra de fluxo por blocos. Ele não cifra diretamente o plaintext; em vez disso, cifra blocos de contador e aplica XOR entre o fluxo gerado e a mensagem.</p>
+                        <p>Material público por mensagem:</p>
+                        <div class="code-card"><div class="code-label">material ctr</div><pre><code>N_msg: nonce aleatório de 256 bits usado antes do HKDF-SHA-512</code></pre></div>
+                        <p>O contador de 128 bits não é armazenado separadamente: ele é derivado por SHAKE256 a partir de <code class="inline-code">chave_usuario || N_msg</code>.</p>
+                        <h3>10.4 Camada de arquivo para tamanhos arbitrários</h3>
+                        <p>Para cifrar arquivos cujo tamanho não é múltiplo de 16 bytes, a camada de arquivo usa um campo de cabeçalho com a quantidade de bytes de preenchimento adicionados.</p>
+                        <p>No modo ECB:</p>
+                        <div class="code-card"><div class="code-label">padding ecb</div><pre><code>Padded = plaintext || random_padding
+padding_count = quantidade de bytes aleatórios adicionados, de 0 a 15</code></pre></div>
+                        <p>No modo CBC:</p>
+                        <div class="code-card"><div class="code-label">padding cbc</div><pre><code>Padded = plaintext || random_padding
+padding_count = quantidade de bytes aleatórios adicionados, de 0 a 15</code></pre></div>
+                        <p>Na decifragem de ECB e CBC, o valor <code class="inline-code">padding_count</code> do cabeçalho indica quantos bytes finais devem ser ignorados após a decifragem. Os bytes de preenchimento devem ser aleatórios, gerados por fonte adequada para criptografia.</p>
+                        <p>No modo CTR:</p>
+                        <div class="code-card"><div class="code-label">padding ctr</div><pre><code>padding_count = 0</code></pre></div>
+                        <p>CTR não adiciona bytes de preenchimento, porque o último bloco parcial usa apenas os bytes necessários do fluxo de chave.</p>
+                        <p>O teste de arquivo usa um cabeçalho uniforme para todos os modos:</p>
+                        <div class="code-card"><div class="code-label">cabeçalho uniforme</div><pre><code>magic || mode || padding_count || N_msg || IV || ciphertext</code></pre></div>
+                        <p>O cabeçalho fixo possui 58 bytes antes do ciphertext:</p>
+                        <div class="code-card"><div class="code-label">tamanho fixo</div><pre><code>8 bytes  magic
+1 byte   mode
+1 byte   padding_count
+32 bytes N_msg
+16 bytes IV</code></pre></div>
+                        <p>Os campos são:</p>
+                        <div class="table-wrap"><table><thead><tr><th>Campo</th><th>Tamanho</th><th>Descrição</th></tr></thead><tbody><tr><td><code>magic</code></td><td>8 bytes</td><td>Identificador do formato de arquivo de teste. Na implementação atual, o valor é <code>I128FILE</code>. Ele permite rejeitar dados que não estão no formato esperado antes de tentar decifrar.</td></tr><tr><td><code>mode</code></td><td>1 byte</td><td>Código do modo de operação usado no ciphertext: <code>1 = ECB</code>, <code>2 = CBC</code>, <code>3 = CTR</code>.</td></tr><tr><td><code>padding_count</code></td><td>1 byte</td><td>Quantidade de bytes aleatórios adicionados ao final do plaintext antes da cifragem. Em ECB e CBC, o valor fica entre <code>0</code> e <code>15</code>. Em CTR, o valor é sempre <code>0</code>, porque CTR não adiciona padding.</td></tr><tr><td><code>N_msg</code></td><td>32 bytes</td><td>Nonce público e aleatório da mensagem. Ele é concatenado à chave de usuário antes do HKDF-SHA-512, de modo que subchaves IDEA, <code>K_xor</code>, <code>K_sum</code> e contador CTR sejam diferentes para cada mensagem.</td></tr><tr><td><code>IV</code></td><td>16 bytes</td><td>Vetor inicial público do CBC. No modo CBC, deve ser aleatório e único por mensagem. Nos modos ECB e CTR, fica reservado no cabeçalho para manter o formato uniforme; na implementação de teste atual, é preenchido com zero nesses modos.</td></tr><tr><td><code>ciphertext</code></td><td>variável</td><td>Conteúdo cifrado. Em ECB e CBC, o tamanho é sempre múltiplo de 16 bytes. Em CTR, o tamanho é igual ao tamanho original do plaintext.</td></tr></tbody></table></div>
+                        <p>Na decifragem, a leitura ocorre nesta ordem:</p>
+                        <ol>
+                            <li>verifica-se <code class="inline-code">magic</code>;</li>
+                            <li>lê-se <code class="inline-code">mode</code> para selecionar ECB, CBC ou CTR;</li>
+                            <li>lê-se <code class="inline-code">padding_count</code>;</li>
+                            <li>lê-se <code class="inline-code">N_msg</code> e reconstrói-se o material de chave com HKDF-SHA-512 e SHAKE256;</li>
+                            <li>lê-se <code class="inline-code">IV</code>, usado apenas em CBC;</li>
+                            <li>decifra-se <code class="inline-code">ciphertext</code>;</li>
+                            <li>em ECB e CBC, removem-se os últimos <code class="inline-code">padding_count</code> bytes do plaintext recuperado;</li>
+                            <li>em CTR, <code class="inline-code">padding_count</code> deve ser <code class="inline-code">0</code> e nenhum byte é removido.</li>
+                        </ol>
+                        <div class="callout warning"><strong>Autenticidade do cabeçalho</strong><p>Esse cabeçalho é público. Ele não deve ser tratado como secreto. Em um formato de arquivo real, o cabeçalho também deve ser autenticado junto com o ciphertext para impedir alteração de modo, nonce, IV ou contador de padding.</p></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-11" data-title="Modo contador CTR">
+                    <header class="section-head"><div class="number">11</div><h2>Modo contador CTR</h2></header>
+                    <div class="section-body">
+                        <p>Esta seção detalha o funcionamento interno do modo CTR.</p>
+                        <p>Cada bloco de contador tem 128 bits:</p>
+                        <div class="code-card"><div class="code-label">bloco contador</div><pre><code>T_j = CTR_high || CTR_low_j</code></pre></div>
+                        <p>Onde:</p>
+                        <div class="code-card"><div class="code-label">metades</div><pre><code>CTR_high: 64 bits altos iniciais derivados de chave_usuario || N_msg
+CTR_low_j: 64 bits baixos em big-endian</code></pre></div>
+                        <p>O ponto inicial completo é derivado de SHAKE256:</p>
+                        <div class="code-card"><div class="code-label">ctr zero</div><pre><code>CTR_0 = CTR_high || CTR_low_start</code></pre></div>
+                        <p>Os blocos seguintes incrementam o contador completo em aritmética módulo <code class="inline-code">2^128</code>:</p>
+                        <div class="code-card"><div class="code-label">incremento</div><pre><code>CTR_j = CTR_0 + j mod 2^128</code></pre></div>
+                        <p>Na representação em duas metades, isso significa:</p>
+                        <div class="code-card"><div class="code-label">carry</div><pre><code>se CTR_low == 2^64 - 1 e for incrementado:
+    CTR_low  = 0
+    CTR_high = CTR_high + 1 mod 2^64
+
+se CTR_high == 2^64 - 1 e também for incrementado:
+    CTR_high = 0</code></pre></div>
+                        <p>Assim, o período do contador é de <code class="inline-code">2^128</code> blocos antes de repetir.</p>
+                        <p>Para cada bloco:</p>
+                        <div class="code-card"><div class="code-label">cifragem ctr</div><pre><code>S_j = IDEA128.enc(T_j)
+C_j = P_j XOR S_j</code></pre></div>
+                        <p>No último bloco parcial, usam-se apenas os primeiros bytes necessários de <code class="inline-code">S_j</code>.</p>
+                        <p>A decifragem é idêntica:</p>
+                        <div class="code-card"><div class="code-label">decifragem ctr</div><pre><code>S_j = IDEA128.enc(T_j)
+P_j = C_j XOR S_j</code></pre></div>
+                        <p>Como cada <code class="inline-code">T_j</code> é independente, os blocos CTR podem ser processados em paralelo. A implementação divide a mensagem em faixas de blocos e distribui essas faixas entre até 8 threads.</p>
+                        <div class="callout warning"><strong>Regra crítica</strong><div class="code-card"><div class="code-label">nunca reutilizar</div><pre><code>Nunca reutilizar o mesmo par (chave_usuario, N_msg).</code></pre></div><p>Se o mesmo fluxo CTR for reutilizado:</p><div class="code-card"><div class="code-label">vazamento</div><pre><code>C1 XOR C2 = P1 XOR P2</code></pre></div><p>O que vaza uma relação direta entre os plaintexts.</p></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-12" data-title="Resumo da cifragem">
+                    <header class="section-head"><div class="number">12</div><h2>Resumo da cifragem</h2></header>
+                    <div class="section-body">
+                        <div class="code-card"><div class="code-label">pseudocódigo de cifragem</div><pre><code>Entrada:
+    P = A || B || C || D
+
+XOR inicial:
+    P0 = P XOR K_xor
+    P0 = A || B || C || D
+
+Fase 1:
+    (A, B) = IDEA[0].enc(A, B)
+    (C, D) = IDEA[1].enc(C, D)
+    (A, C) = IDEA[2].enc(A, C)
+    (B, D) = IDEA[3].enc(B, D)
+    (A, D) = IDEA[4].enc(A, D)
+    (B, C) = IDEA[5].enc(B, C)
+
+Agrupamento:
+    AB = A || B
+    CD = C || D
+
+Fase 2:
+    repetir para (i = 6, 8, 10):
+        E  = IDEA[i].enc(AB XOR CD)
+        F  = IDEA[i + 1].enc(CD XOR E)
+        AB = F
+        CD = E
+
+SUM:
+    C = (AB || CD) + K_sum mod 2^128</code></pre></div>
+                    </div>
+                </section>
+
+                <section class="section" id="pt-13" data-title="Resumo da decifragem">
+                    <header class="section-head"><div class="number">13</div><h2>Resumo da decifragem</h2></header>
+                    <div class="section-body">
+                        <div class="code-card"><div class="code-label">pseudocódigo de decifragem</div><pre><code>Entrada:
+    C
+
+Remover SUM:
+    S = C - K_sum mod 2^128
+    AB = high64(S)
+    CD = low64(S)
+
+Inverter fase 2:
+    repetir para (i = 10, 8, 6):
+        E       = CD
+        F       = AB
+        CD_old  = IDEA[i + 1].dec(F) XOR E
+        AB_old  = IDEA[i].dec(E) XOR CD_old
+        AB      = AB_old
+        CD      = CD_old
+
+Separar:
+    A || B = AB
+    C || D = CD
+
+Inverter fase 1:
+    (A, D) = IDEA[4].dec(A, D)
+    (B, C) = IDEA[5].dec(B, C)
+    (A, C) = IDEA[2].dec(A, C)
+    (B, D) = IDEA[3].dec(B, D)
+    (A, B) = IDEA[0].dec(A, B)
+    (C, D) = IDEA[1].dec(C, D)
+
+Remover XOR inicial:
+    P0 = A || B || C || D
+    P = P0 XOR K_xor
+
+Saída:
+    P</code></pre></div>
+                    </div>
+                </section>
+            </article>
+
+            <div class="empty" id="emptyState"></div>
+        </div>
+    </section>
+
+    <footer class="footer" data-i18n="footer"></footer>
+</main>
+
+<script>
+const translations = {
+    en: {
+        eyebrow: "Algorithm reference",
+        title: "IDEA-X128",
+        subtitle: "A technical reference for the experimental 128-bit block cipher built from twelve internal IDEA executions, HKDF-SHA-512, SHAKE256, and CTR mode.",
+        language: "Language",
+        metricBlock: "bit block, 16 bytes",
+        metricIdea: "internal IDEA executions per block",
+        metricDerived: "bytes of operational material",
+        metricCtr: "counter mode for arbitrary sizes",
+        pipelineTitle: "Block encryption pipeline",
+        stageOneTitle: "Initial whitening",
+        stageOneText: "P0 = P XOR K_xor",
+        stageTwoTitle: "Pair graph",
+        stageTwoText: "all pairs among A, B, C, D",
+        stageThreeTitle: "AB/CD cycles",
+        stageThreeText: "sequential bridge cycles",
+        stageFourTitle: "Final addition",
+        stageFourText: "modulo 2^128",
+        searchLabel: "Search in this reference",
+        searchPlaceholder: "Search by section, symbol, mode, key schedule, CTR...",
+        clearSearch: "Clear",
+        tocTitle: "Contents",
+        legendTitle: "Reading map",
+        legendKey: "Key schedule",
+        legendBlock: "Block core",
+        legendModes: "Modes and file layer",
+        legendWarning: "Critical security notes",
+        empty: "No sections match the current search.",
+        footer: "Generated from ALGORITMO_IDEA_128.md, covering introduction and sections 1 through 13. The test section is intentionally covered by IDEA-X128-test-manual.html."
+    },
+    pt: {
+        eyebrow: "Referência do algoritmo",
+        title: "IDEA-X128",
+        subtitle: "Uma referência técnica para a cifra experimental de bloco de 128 bits construída com doze execuções IDEA internas, HKDF-SHA-512, SHAKE256 e modo CTR.",
+        language: "Idioma",
+        metricBlock: "bits por bloco, 16 bytes",
+        metricIdea: "execuções IDEA internas por bloco",
+        metricDerived: "bytes de material operacional",
+        metricCtr: "modo contador para tamanhos arbitrários",
+        pipelineTitle: "Pipeline da cifragem de bloco",
+        stageOneTitle: "Branqueamento inicial",
+        stageOneText: "P0 = P XOR K_xor",
+        stageTwoTitle: "Grafo de pares",
+        stageTwoText: "todos os pares entre A, B, C, D",
+        stageThreeTitle: "Ciclos AB/CD",
+        stageThreeText: "ciclos de ponte sequenciais",
+        stageFourTitle: "Soma final",
+        stageFourText: "módulo 2^128",
+        searchLabel: "Buscar nesta referência",
+        searchPlaceholder: "Busque por seção, símbolo, modo, escalonamento, CTR...",
+        clearSearch: "Limpar",
+        tocTitle: "Conteúdo",
+        legendTitle: "Mapa de leitura",
+        legendKey: "Escalonamento de chaves",
+        legendBlock: "Núcleo de bloco",
+        legendModes: "Modos e camada de arquivo",
+        legendWarning: "Notas críticas de segurança",
+        empty: "Nenhuma seção corresponde à busca atual.",
+        footer: "Gerado a partir de ALGORITMO_IDEA_128.md, cobrindo introdução e seções 1 a 13. A seção de testes foi intencionalmente coberta por IDEA-X128-test-manual.html."
+    }
+};
+
+let currentLanguage = "en";
+
+function t(key) {
+    return translations[currentLanguage][key];
+}
+
+function setLanguage(language) {
+    currentLanguage = language;
+    document.documentElement.lang = language === "pt" ? "pt-BR" : "en";
+    document.documentElement.dataset.language = language;
+    document.title = language === "pt" ? "Referência do Algoritmo IDEA-X128" : "IDEA-X128 Algorithm Reference";
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+        node.textContent = t(node.dataset.i18n);
+    });
+    document.querySelectorAll("[data-language-button]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.languageButton === language));
+    });
+    document.querySelectorAll("[data-content]").forEach((article) => {
+        article.hidden = article.dataset.content !== language;
+    });
+    document.getElementById("search").placeholder = t("searchPlaceholder");
+    renderToc();
+    filterSections();
+}
+
+function renderToc() {
+    const activeContent = document.querySelector(`[data-content="${currentLanguage}"]`);
+    const sections = [...activeContent.querySelectorAll(".section")];
+    const toc = document.getElementById("toc");
+    toc.innerHTML = `<div class="toc-title">${t("tocTitle")}</div>` + sections.map((section) => {
+        const number = section.querySelector(".number").textContent;
+        const title = section.dataset.title;
+        return `<a href="#${section.id}"><strong>${number}</strong> ${title}</a>`;
+    }).join("");
+}
+
+function normalize(value) {
+    return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function clearMarks(section) {
+    section.querySelectorAll("mark").forEach((mark) => {
+        const text = document.createTextNode(mark.textContent);
+        mark.replaceWith(text);
+    });
+}
+
+function markFirstMatch(section, rawQuery) {
+    if (!rawQuery) {
+        return;
+    }
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+            if (!node.nodeValue.trim() || node.parentElement.closest("script, style")) {
+                return NodeFilter.FILTER_REJECT;
+            }
+            return normalize(node.nodeValue).includes(normalize(rawQuery))
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_SKIP;
+        }
+    });
+    const node = walker.nextNode();
+    if (!node) {
+        return;
+    }
+    const lower = normalize(node.nodeValue);
+    const index = lower.indexOf(normalize(rawQuery));
+    if (index < 0) {
+        return;
+    }
+    const range = document.createRange();
+    range.setStart(node, index);
+    range.setEnd(node, index + rawQuery.length);
+    const mark = document.createElement("mark");
+    range.surroundContents(mark);
+}
+
+function filterSections() {
+    const query = document.getElementById("search").value.trim();
+    const activeContent = document.querySelector(`[data-content="${currentLanguage}"]`);
+    const sections = [...activeContent.querySelectorAll(".section")];
+    let visible = 0;
+
+    sections.forEach((section) => {
+        clearMarks(section);
+        const haystack = normalize(section.textContent + " " + section.dataset.title);
+        const matches = !query || haystack.includes(normalize(query));
+        section.hidden = !matches;
+        if (matches) {
+            visible += 1;
+            markFirstMatch(section, query);
+        }
+    });
+
+    document.getElementById("emptyState").textContent = t("empty");
+    document.getElementById("emptyState").classList.toggle("visible", visible === 0);
+}
+
+document.querySelectorAll("[data-language-button]").forEach((button) => {
+    button.addEventListener("click", () => setLanguage(button.dataset.languageButton));
+});
+
+document.getElementById("search").addEventListener("input", filterSections);
+document.getElementById("clearSearch").addEventListener("click", () => {
+    document.getElementById("search").value = "";
+    filterSections();
+    document.getElementById("search").focus();
+});
+
+setLanguage("en");
+</script>
+</body>
+</html>
